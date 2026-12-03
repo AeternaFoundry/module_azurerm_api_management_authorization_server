@@ -61,6 +61,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.api_management_authorization_servers : (
+        can(regex("^[a-zA-Z0-9]([a-zA-Z0-9-_]{0,78}[a-zA-Z0-9])?$", v.name))
+      )
+    ])
+    error_message = "[from validate.ApiManagementChildName: must match ^[a-zA-Z0-9]([a-zA-Z0-9-_]{0,78}[a-zA-Z0-9])?$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.api_management_authorization_servers : (
+        can(regex("^[0-9a-zA-Z-]{1,50}$", v.api_management_name))
+      )
+    ])
+    error_message = "[from validate.ApiManagementServiceName: must match ^[0-9a-zA-Z-]{1,50}$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.api_management_authorization_servers : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -85,10 +101,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.api_management_authorization_servers : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.api_management_authorization_servers : (
         length(v.authorization_endpoint) > 0
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.api_management_authorization_servers : (
+        alltrue([for x in v.authorization_methods : contains(["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT", "TRACE"], x)])
+      )
+    ])
+    error_message = "must be one of: DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, TRACE"
   }
   validation {
     condition = alltrue([
@@ -117,6 +149,30 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.api_management_authorization_servers : (
+        alltrue([for x in v.grant_types : contains(["authorizationCode", "clientCredentials", "implicit", "resourceOwnerPassword"], x)])
+      )
+    ])
+    error_message = "must be one of: authorizationCode, clientCredentials, implicit, resourceOwnerPassword"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.api_management_authorization_servers : (
+        v.bearer_token_sending_methods == null || (alltrue([for x in v.bearer_token_sending_methods : contains(["authorizationHeader", "query"], x)]))
+      )
+    ])
+    error_message = "must be one of: authorizationHeader, query"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.api_management_authorization_servers : (
+        v.client_authentication_method == null || (alltrue([for x in v.client_authentication_method : contains(["Basic", "Body"], x)]))
+      )
+    ])
+    error_message = "must be one of: Basic, Body"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.api_management_authorization_servers : (
         v.token_body_parameter == null || alltrue([for item in v.token_body_parameter : (length(item.name) > 0)])
       )
     ])
@@ -130,6 +186,5 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
