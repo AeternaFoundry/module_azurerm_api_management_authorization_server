@@ -30,6 +30,16 @@ resource "azurerm_api_management_authorization_server" "api_management_authoriza
   resource_owner_username      = each.value.resource_owner_username
   token_endpoint               = each.value.token_endpoint
 
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
+
   dynamic "token_body_parameter" {
     for_each = each.value.token_body_parameter != null ? each.value.token_body_parameter : []
     content {

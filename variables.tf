@@ -15,16 +15,21 @@ Optional:
     - bearer_token_sending_methods
     - client_authentication_method
     - client_secret
-    - client_secret_key_vault_id (alternative to client_secret - read from Key Vault instead)
-    - client_secret_key_vault_secret_name (alternative to client_secret - read from Key Vault instead)
+    - client_secret_key_vault_id (with client_secret_key_vault_secret_name, reads client_secret from Key Vault instead)
+    - client_secret_key_vault_secret_name (with client_secret_key_vault_id, reads client_secret from Key Vault instead)
     - default_scope
     - description
     - resource_owner_password
-    - resource_owner_password_key_vault_id (alternative to resource_owner_password - read from Key Vault instead)
-    - resource_owner_password_key_vault_secret_name (alternative to resource_owner_password - read from Key Vault instead)
+    - resource_owner_password_key_vault_id (with resource_owner_password_key_vault_secret_name, reads resource_owner_password from Key Vault instead)
+    - resource_owner_password_key_vault_secret_name (with resource_owner_password_key_vault_id, reads resource_owner_password from Key Vault instead)
     - resource_owner_username
     - support_state
     - token_endpoint
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
     - token_body_parameter (block):
         - name (required)
         - value (required)
@@ -53,6 +58,12 @@ EOT
     resource_owner_password_key_vault_secret_name = optional(string)
     resource_owner_username                       = optional(string)
     token_endpoint                                = optional(string)
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
     token_body_parameter = optional(list(object({
       name  = string
       value = string
