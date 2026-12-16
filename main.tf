@@ -12,15 +12,14 @@ resource "azurerm_api_management_authorization_server" "api_management_authoriza
   for_each = var.api_management_authorization_servers
 
   api_management_name          = each.value.api_management_name
-  name                         = each.value.name
-  grant_types                  = each.value.grant_types
-  display_name                 = each.value.display_name
-  resource_group_name          = each.value.resource_group_name
-  client_id                    = each.value.client_id
-  authorization_methods        = each.value.authorization_methods
   authorization_endpoint       = each.value.authorization_endpoint
+  authorization_methods        = each.value.authorization_methods
+  client_id                    = each.value.client_id
   client_registration_endpoint = each.value.client_registration_endpoint
-  support_state                = each.value.support_state
+  display_name                 = each.value.display_name
+  grant_types                  = each.value.grant_types
+  name                         = each.value.name
+  resource_group_name          = each.value.resource_group_name
   bearer_token_sending_methods = each.value.bearer_token_sending_methods
   client_authentication_method = each.value.client_authentication_method
   client_secret                = each.value.client_secret != null ? each.value.client_secret : try(data.azurerm_key_vault_secret.client_secret[each.key].value, null)
@@ -28,6 +27,7 @@ resource "azurerm_api_management_authorization_server" "api_management_authoriza
   description                  = each.value.description
   resource_owner_password      = each.value.resource_owner_password != null ? each.value.resource_owner_password : try(data.azurerm_key_vault_secret.resource_owner_password[each.key].value, null)
   resource_owner_username      = each.value.resource_owner_username
+  support_state                = each.value.support_state
   token_endpoint               = each.value.token_endpoint
 
   dynamic "timeouts" {

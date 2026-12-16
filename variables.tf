@@ -37,15 +37,14 @@ EOT
 
   type = map(object({
     api_management_name                           = string
-    name                                          = string
-    grant_types                                   = set(string)
-    display_name                                  = string
-    resource_group_name                           = string
-    client_id                                     = string
-    authorization_methods                         = set(string)
     authorization_endpoint                        = string
+    authorization_methods                         = set(string)
+    client_id                                     = string
     client_registration_endpoint                  = string
-    support_state                                 = optional(bool)
+    display_name                                  = string
+    grant_types                                   = set(string)
+    name                                          = string
+    resource_group_name                           = string
     bearer_token_sending_methods                  = optional(set(string))
     client_authentication_method                  = optional(set(string))
     client_secret                                 = optional(string)
@@ -57,6 +56,7 @@ EOT
     resource_owner_password_key_vault_id          = optional(string)
     resource_owner_password_key_vault_secret_name = optional(string)
     resource_owner_username                       = optional(string)
+    support_state                                 = optional(bool)
     token_endpoint                                = optional(string)
     timeouts = optional(object({
       create = optional(string)
@@ -69,6 +69,22 @@ EOT
       value = string
     })))
   }))
+  validation {
+    condition = alltrue([
+      for k, v in var.api_management_authorization_servers : (
+        (v.client_secret_key_vault_id == null) == (v.client_secret_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both client_secret_key_vault_id and client_secret_key_vault_secret_name, or neither"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.api_management_authorization_servers : (
+        (v.resource_owner_password_key_vault_id == null) == (v.resource_owner_password_key_vault_secret_name == null)
+      )
+    ])
+    error_message = "must set both resource_owner_password_key_vault_id and resource_owner_password_key_vault_secret_name, or neither"
+  }
   validation {
     condition = alltrue([
       for k, v in var.api_management_authorization_servers : (
@@ -131,7 +147,7 @@ EOT
         alltrue([for x in v.authorization_methods : contains(["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT", "TRACE"], x)])
       )
     ])
-    error_message = "must be one of: DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, TRACE"
+    error_message = "must be one of: \"DELETE\", \"GET\", \"HEAD\", \"OPTIONS\", \"PATCH\", \"POST\", \"PUT\", \"TRACE\""
   }
   validation {
     condition = alltrue([
@@ -163,7 +179,7 @@ EOT
         alltrue([for x in v.grant_types : contains(["authorizationCode", "clientCredentials", "implicit", "resourceOwnerPassword"], x)])
       )
     ])
-    error_message = "must be one of: authorizationCode, clientCredentials, implicit, resourceOwnerPassword"
+    error_message = "must be one of: \"authorizationCode\", \"clientCredentials\", \"implicit\", \"resourceOwnerPassword\""
   }
   validation {
     condition = alltrue([
@@ -171,7 +187,7 @@ EOT
         v.bearer_token_sending_methods == null || (alltrue([for x in v.bearer_token_sending_methods : contains(["authorizationHeader", "query"], x)]))
       )
     ])
-    error_message = "must be one of: authorizationHeader, query"
+    error_message = "must be one of: \"authorizationHeader\", \"query\""
   }
   validation {
     condition = alltrue([
@@ -179,7 +195,7 @@ EOT
         v.client_authentication_method == null || (alltrue([for x in v.client_authentication_method : contains(["Basic", "Body"], x)]))
       )
     ])
-    error_message = "must be one of: Basic, Body"
+    error_message = "must be one of: \"Basic\", \"Body\""
   }
   validation {
     condition = alltrue([
